@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>OfferBuddy · AI 成本分析</title>
+<style>
+:root{--bg:#f6f7fb;--ink:#171d35;--dim:#626b83;--rule:#e6e9f2;--brand:#5948da;--lav:#f0edff;--teal:#008473;--red:#bd442b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}
+button,select{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #dce0ea;background:white;border-radius:9px;padding:9px 15px;font-weight:550;white-space:nowrap}
+button:hover,select:hover{background:#f5f3ff;color:var(--brand)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ab9efc;outline-offset:2px}
+[hidden]{display:none!important}
+svg{display:block}
+.icon{width:17px;height:17px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1184px,92%);margin:auto}
+.line,.actions,.brand,.sample,.nav,.tag,.legend,.row,.seg,.note{display:flex;align-items:center;gap:12px}
+.line{justify-content:space-between}
+header{background:white;border-bottom:1px solid var(--rule)}
+header .wrap{min-height:70px}
+.brand{font-size:20px;letter-spacing:-.65px;font-weight:750;gap:9px}
+.brand small{font-size:12px;color:var(--brand);background:var(--lav);border-radius:6px;letter-spacing:.4px;padding:2px 7px;font-weight:650}
+.nav{margin-right:auto;margin-left:30px;gap:24px}
+.nav button,.link{background:transparent;border:0;border-radius:0;padding:0;color:var(--dim)}
+.nav button{height:70px;border-block:3px solid transparent;font-weight:600;padding-inline:3px}
+.nav button[aria-pressed=true]{color:var(--brand);border-bottom-color:var(--brand)}
+.tag{font-size:12px;gap:6px;border-radius:20px;padding:5px 10px;background:#fff4dc;color:#925413;font-weight:550}
+.tag:before{content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
+.tag.local{color:var(--teal);background:#e2f8f2}
+.link:hover,.link.em{color:var(--brand)}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;letter-spacing:-.6px;line-height:1.35}
+h2{font-size:17px}h3{font-size:14px}
+.title{padding:30px 0 23px}
+.sub,small,.subtle{font-size:13px;color:var(--dim);font-weight:400}
+.title p,.panel p{margin-top:5px}
+.primary{background:var(--brand);color:white;border-color:var(--brand)}
+.primary:hover{background:#4937cc;color:white}
+.actions{gap:10px}
+.select{position:relative;display:flex;align-items:center}
+.select svg{position:absolute;left:12px;pointer-events:none;color:var(--dim)}
+.select select{padding:9px 12px 9px 37px}
+.cards,.grid{display:grid;gap:16px}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid{grid-template-columns:minmax(0,1.85fr) minmax(342px,1fr);margin:18px 0}
+.card,.panel{border:1px solid var(--rule);border-radius:16px;background:white;box-shadow:0 2px 5px #22285303;min-width:0}
+.card{padding:18px 21px;display:flex;flex-direction:column;gap:7px}
+.card .line{color:#4c5571;font-weight:550}
+.card strong{font-size:clamp(24px,2.2vw,32px);line-height:1.25;letter-spacing:-.7px;overflow-wrap:anywhere}
+.card small{font-size:12px}
+.symbol{display:grid;place-items:center;border-radius:10px;background:var(--lav);color:var(--brand);width:33px;height:33px}
+.symbol .icon{width:19px;height:19px}
+.sea{color:#008b80;background:#e0f7f4}
+.ice{color:#3572ce;background:#e9f1ff}
+.sun{color:#b96111;background:#fff2e2}
+.progress{background:#e9eaf4;border-radius:10px;height:6px;overflow:hidden}
+.progress span{background:var(--brand);display:block;height:100%;border-radius:10px}
+.over,.warn{color:var(--red)!important}.good{color:var(--teal)}
+.budget{background:linear-gradient(115deg,#eeeaff,#f9f9ff);border-color:#dfdafa}
+.budget .link{font-size:12px}
+.budget strong{font-size:26px}
+.budget .line:last-child{gap:4px;flex-wrap:wrap}
+.panel{padding:22px 23px}
+.seg{gap:2px;background:#f2f3f8;padding:3px;border-radius:9px}
+.seg button{background:transparent;border:0;border-radius:6px;color:var(--dim);padding:5px 13px;font-size:13px}
+.seg [aria-pressed=true]{background:white;color:var(--brand);box-shadow:0 1px 4px #21274518}
+#plot{height:236px;margin-top:12px;position:relative}
+#plot svg{width:100%;height:100%;overflow:visible}
+#tip{position:absolute;top:4px;pointer-events:none;background:#20263e;color:white;padding:8px 13px;font-size:12px;border-radius:9px;line-height:1.8;transform:translateX(-50%);white-space:pre}
+.legend{font-size:12px;color:var(--dim);gap:19px;margin-top:7px;flex-wrap:wrap}
+.sample{gap:7px}
+.sample i{width:15px;height:3px;background:var(--brand);border-radius:3px}
+.sample.muted i{background:none;border-top:2px dashed #949fbb}
+.ring{margin:13px auto 17px;width:146px;height:146px;border-radius:50%;display:grid;place-items:center}
+.hole{width:112px;height:112px;background:white;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hole b{font-size:22px;letter-spacing:-.6px}
+.row{gap:8px;font-size:13px;margin-top:10px}
+.dot{width:9px;height:9px;border-radius:3px;flex-shrink:0}
+.row .name{flex:1;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.row small{width:50px;text-align:right;font-size:12px}
+.note{font-size:13px;color:#924d15;padding:12px 16px;background:#fff4e6;border-radius:10px;margin-top:15px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:17px;font-size:13px}
+th,td{padding:13px 14px;text-align:right;border-bottom:1px solid #eef0f5}
+th{background:#f7f8fc;color:var(--dim);font-weight:500;font-size:12px}
+td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+td:nth-child(2){white-space:normal;min-width:125px;overflow-wrap:anywhere;max-width:290px}
+tbody tr:hover{background:#fafaff}
+.badge{color:var(--red);background:#fff0ea;border-radius:6px;padding:4px 8px;font-size:12px;margin-left:8px}
+.bottom{padding-top:15px;font-size:13px;color:var(--dim)}
+.bottom button{padding:5px 12px;font-size:12px}
+.empty{padding:40px 12px;text-align:center;color:var(--dim)}
+footer{padding:23px 0 38px;color:var(--dim);font-size:12px;line-height:1.8}
+dialog{border:1px solid var(--rule);border-radius:18px;max-width:min(470px,94%);padding:25px;color:var(--ink);box-shadow:0 20px 80px #15143625}
+dialog::backdrop{background:#1f20485c}
+dialog p{margin:12px 0;color:var(--dim);line-height:1.8}
+dialog input{display:block;width:100%;padding:10px;margin:9px 0;border:1px solid #cfd3e4;border-radius:8px}
+dialog .actions{justify-content:flex-end;margin-top:18px}
+#performance .panel{margin-top:18px}
+#performance .bar{display:inline-block;vertical-align:middle;width:80px;margin-right:12px}
+@media(max-width:940px){
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}
+ .nav{margin-left:5px;gap:12px}.panel{padding:18px}.brand{font-size:18px}
+ .ring{margin-top:15px}#models{max-width:480px;margin:auto}
+}
+@media(max-width:690px){
+ .wrap{width:93%}header .wrap{flex-wrap:wrap;padding-top:12px;gap:2px}
+ .nav{order:3;width:100%;margin:5px 0 0;gap:25px}.nav button{height:44px}
+ .title,.tableHead{align-items:flex-start;flex-direction:column}.title{padding:20px 0 14px}
+ .title .actions{width:100%;justify-content:space-between}
+ h1{font-size:23px}h2{font-size:16px}header .link{font-size:12px}
+ .cards,.grid{gap:10px}.card{padding:13px 11px;gap:9px}.card .line{font-size:12px;gap:3px}
+ .card strong,.budget strong{font-size:22px}.card small{font-size:11px}.symbol{width:24px;height:24px;border-radius:7px}.symbol .icon{width:15px}
+ .grid{margin:12px 0}.panel{padding:16px 13px}.seg button{padding:5px 10px}.sub{font-size:12px}
+ .panel .line{gap:6px}.brand{gap:5px;font-size:17px}.brand small{font-size:10px}
+ .tag{padding:4px 7px;font-size:10px}.actions{gap:8px}.actions .link .icon{display:none}
+ #plot{height:208px}.legend{gap:9px}.bottom{flex-wrap:wrap}.bottom button{padding:5px 9px}
+}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+ <symbol id="wallet" viewBox="0 0 24 24"><path d="M20 9V6H5a2 2 0 0 1 0-4h12v4M3 4v14q0 2 2 2h15v-5"/><rect x="14" y="9" width="8" height="6" rx="2"/></symbol>
+ <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="sessions" viewBox="0 0 24 24"><path d="M4 3h16q2 0 2 2v10q0 2-2 2H9l-6 4V5q0-2 1-2ZM8 8h9m-9 4h6"/></symbol>
+ <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+</svg>
+<header><div class="wrap line">
+ <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect fill="#5948da" width="32" height="32" rx="10"/><path d="M8 22v-6m8 6V8m8 14V12" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>OfferBuddy <small>FinOps</small></div>
+ <nav class="nav" aria-label="分析视图"><button id="costTab" aria-pressed="true">费用概览</button><button id="perfTab" aria-pressed="false">节点性能</button></nav>
+ <div class="actions"><span class="tag" id="source">演示数据</span><button id="help" class="link"><svg class="icon"><use href="#info"/></svg>统计口径</button></div>
+</div></header>
+<main class="wrap">
+ <section class="title line">
+  <div><h1 id="heading">AI 成本分析</h1><p class="sub" id="subtitle"></p></div>
+  <div class="actions">
+   <label class="select"><svg class="icon"><use href="#calendar"/></svg><select id="month" aria-label="统计月份"></select></label>
+   <button class="primary" id="export"><svg class="icon"><use href="#download"/></svg>导出 CSV</button>
+  </div>
+ </section>
+ <section id="cost">
+  <div class="cards">
+   <div class="card"><div class="line">月度预估费用<span class="symbol"><svg class="icon"><use href="#wallet"/></svg></span></div><strong id="total"></strong><small id="callCount"></small></div>
+   <div class="card"><div class="line">Token 总量<span class="symbol sea"><svg class="icon"><use href="#layers"/></svg></span></div><strong id="tokens"></strong><small id="io"></small></div>
+   <div class="card"><div class="line">单场平均费用<span class="symbol ice"><svg class="icon"><use href="#sessions"/></svg></span></div><strong id="average"></strong><small id="sessionCount"></small></div>
+   <div class="card budget"><div class="line">月度预算<button class="link em" id="edit">调整预算</button></div><strong id="percent"></strong><div class="progress"><span id="fill"></span></div><div class="line"><small id="limit"></small><small id="remaining"></small></div></div>
+  </div>
+  <p id="warning" class="note" hidden role="status"></p>
+  <div class="grid">
+   <section class="panel">
+    <div class="line"><h2 id="chartTitle">每日费用趋势</h2><div class="seg"><button id="moneyBtn" aria-pressed="true">费用</button><button id="tokenBtn" aria-pressed="false">Token</button></div></div>
+    <div id="plot" tabindex="0" role="group" aria-label="每日趋势，左右方向键查看数值"></div>
+    <div class="legend"><span class="sample"><i></i><span id="today"></span></span><span class="sample muted" id="comparison"><i></i><span id="prev"></span></span><span id="peak"></span></div>
+   </section>
+   <section class="panel">
+    <div class="line"><h2>模型费用占比</h2><small>人民币 · CNY</small></div>
+    <div class="ring" id="ring"><div class="hole"><b id="mix"></b><small>使用模型</small></div></div>
+    <div id="models"></div>
+   </section>
+  </div>
+  <section class="panel">
+   <div class="line tableHead"><div><h2>面试费用明细</h2><p class="sub" id="baseline"></p></div><div class="seg"><button id="all" aria-pressed="true">全部场次</button><button id="flagged" aria-pressed="false">高成本</button></div></div>
+   <div class="scroll"><table><thead><tr><th>场次</th><th>模型</th><th>末次调用</th><th>调用次数</th><th>输入 Token</th><th>输出 Token</th><th>预估费用</th></tr></thead><tbody id="sessionsBody"></tbody></table></div>
+   <div class="line bottom"><span id="pageInfo"></span><div class="actions"><button id="back">上一页</button><button id="next">下一页</button></div></div>
+   <p class="sub" id="unlinked"></p>
+  </section>
+ </section>
+ <section id="performance" hidden>
+  <div id="perfCards" class="cards"></div>
+  <section class="panel">
+   <h2>面试节点耗时</h2><p id="coverage" class="sub"></p>
+   <div class="scroll"><table><thead><tr><th>执行节点</th><th>样本数</th><th>出错次数</th><th>成功率</th><th>中位耗时</th><th>P95 耗时</th></tr></thead><tbody id="stages"></tbody></table></div>
+   <p class="sub" id="traceNote"></p>
+  </section>
+ </section>
+ <footer id="foot"></footer>
+</main>
+<dialog id="budgetBox"><form id="budgetForm">
+ <h2>设置月度预算</h2><p id="budgetHint"></p>
+ <label>预算金额（人民币元）<input id="amount" type="number" min="0.01" max="100000000" step="0.01" required></label>
+ <p class="sub">达到 80% 时提醒，超出预算后显示超支金额。预算不会扣费或限制面试。</p>
+ <div class="actions"><button type="button" id="reset">清除预算</button><button type="button" id="cancel">取消</button><button class="primary">保存预算</button></div>
+</form></dialog>
+<dialog id="guide"><h2>统计口径</h2>
+ <p>按 UTC+8 自然月统计。费用取自用量表的人民币估算值，含平台与个人 Key。零费用记录可能缺少定价，实际账单以供应商为准。</p>
+ <p>单场均费只包含可归属的面试费用。高成本场次需超过该月场次费用中位数的两倍，至少有 5 场且中位数大于零才启用。</p>
+ <p>性能页展示当月有调用记录的面试所关联的整场节点日志。P95 取排序后第 ⌈0.95 × 样本数⌉ 个值。评分和追问并行，日志只提供组合耗时。</p>
+ <p>费用页导出当月全部用量，按天、场次和模型归集。性能页导出节点摘要。导出与页面计算均在本地完成。</p>
+ <div class="actions"><button class="primary" id="closeGuide">知道了</button></div>
+</dialog>
+<script type="application/json" id="snapshot">null</script>
+<script src="finops.js"></script>
+</body></html>
